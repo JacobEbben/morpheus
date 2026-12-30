@@ -1,0 +1,50 @@
+# Example Makefile integration for morpheus
+#
+# This shows how to integrate morpheus into an existing project.
+# Copy the relevant sections into your own Makefile.
+
+# --- morpheus configuration ---
+METAMORPHIC       ?= 1
+METAMORPHIC_SEED  ?=
+METAMORPHIC_LEVEL ?= 1
+
+# --- Compiler ---
+CC      = gcc
+CFLAGS  = -O2 -Wall -ffunction-sections -fdata-sections
+
+# --- Sources ---
+# Separate C sources from hand-written assembly
+C_SOURCES = $(wildcard src/*.c)
+S_SOURCES = $(wildcard src/*.S)
+C_OBJECTS = $(C_SOURCES:.c=.o)
+S_OBJECTS = $(S_SOURCES:.S=.o)
+OBJECTS   = $(C_OBJECTS) $(S_OBJECTS)
+
+# --- Build rules ---
+ifeq ($(METAMORPHIC),1)
+  SEED_FLAG = $(if $(METAMORPHIC_SEED),--seed $(METAMORPHIC_SEED),)
+
+  # C sources: compile to assembly, transform, then assemble
+  %.o: %.c
+	$(CC) $(CFLAGS) -S -o $(@:.o=.s) $<
+	morpheus $(@:.o=.s) $(@:.o=.m.s) --level $(METAMORPHIC_LEVEL) $(SEED_FLAG)
+	$(CC) -c -o $@ $(@:.o=.m.s)
+	@rm -f $(@:.o=.s) $(@:.o=.m.s)
+else
+  # Standard compilation
+  %.o: %.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+endif
+
+# Hand-written assembly — never transform
+%.o: %.S
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+# --- Targets ---
+program: $(OBJECTS)
+	$(CC) -o $@ $(OBJECTS) $(LDFLAGS)
+
+clean:
+	rm -f $(OBJECTS) src/*.s src/*.m.s program
+
+.PHONY: clean

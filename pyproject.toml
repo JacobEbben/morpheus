@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "morpheus"
+version = "1.0.0"
+description = "Metamorphic x86_64 assembly transformer. Structurally unique binaries on every build."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.6"
+keywords = ["assembly", "metamorphic", "x86_64", "shellcode", "PIC", "obfuscation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Code Generators",
+    "Topic :: Software Development :: Compilers",
+]
+
+[project.scripts]
+morpheus = "morpheus.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["morpheus*"]
+
+[project.urls]
+Homepage = "https://github.com/JacobEbben/morpheus"
+Repository = "https://github.com/JacobEbben/morpheus"
+Issues = "https://github.com/JacobEbben/morpheus/issues"
